@@ -44,3 +44,6 @@ parameters are visual estimates, campaign and orbit statements 2+ reconstructed
 from labels, dashboard meeting rows generic, fonts Anton/Inter visual matches,
 mobile adaptation not measured, forms present not submitted, no prices.
 Frame sequences verified at matched scroll progress in screenshots/frame-*.
+
+## Full scroll frame audit 2026-12-23
+1920x959, every 0.5vh, all routes, before/after contact sheets in screenshots/audit-before and audit-after. Before: home 26 frames with 4 dead textless globe frames (7.5-9vh), dialer headings white on light, reps bubbles washed, reveal toggling off mid scroll. Fixes: reveal once-only with sweep failsafe, globe pin 250vh to 175vh with pricing heading inside sticky, light page heading ink, bubble/mock opacity raised, calendar events spread full height, tier cards filled with markets and CTA, checked list left, section padding cut. After: home 24 frames min 102 visible text chars, no dead frame, no empty card except orbit portrait wrapper detector false positive, overflowX 0 at 1920/1440/390 all routes, build passes. Remaining: orbit transition frame sparse, calendar still sparser than original, globe dots procedural.
