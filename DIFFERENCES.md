@@ -1,36 +1,46 @@
 # 8x.sale replica, honest differences
 
-- Generated plates replace original photography: hero fluted glass room with ring,
-  headset portrait, earth horizon, hall of light. Composition and palette match
-  the analysis, exact room, faces and silhouettes differ.
-- Walking rep is a generated photographic figure (side profile, headset, cyan
-  rim on black) screened over the hero room so the black plate disappears,
-  crossing the ring centre on a 7s leg, flipping to face his walking
-  direction on the return, with a subtle bob. A still pose in motion, not the
-  original figure or a walking cycle (medium unverified in analysis).
-- Orbit centre is a circular portrait medallion sitting on the earth horizon
-  under the arc apex, not a full body man sitting cross-legged on the horizon.
-  The beam tip dwells on the apex node while the orbit is on screen, then
-  catches up; the dwell and catch-up are our reading, not measured.
-- Campaign tab statements for tabs 2 to 5 and orbit statements 2 to 9 are
-  reconstructed from analysis labels and fetched concepts, because the text fetch
-  only exposed the first of each. Tab labels, order and first statements are exact.
-- Dashboard meetings table rows are generic labels (Intro call, Discovery,
-  Qualified meeting, Follow-up); counters 240 / 1,180 / 210 / 14 / 12 / 8 exact.
-- Checked score 76 and seven skill bars follow the analysis; skill names from the
-  reps page scorecard.
-- Fonts are visual matches (Anton condensed, Inter), not the original faces.
-  Anton and Inter 400/600/700/800 are self-hosted in public/fonts, so
-  headlines render condensed Anton offline with no Google Fonts dependency.
-  Inter 500 maps to the 400 file. Small numbers use the system mono stack.
-- Timings are analysis estimates: status 3.2s, campaign 5.5s, orbit 5s, walker 7s.
-- Reps and dialer below-hero layout follows fetched copy with the analysis
-  character (light mint reps, dark teal dialer), not frame measured layouts.
-  Dialer subpages, about and developers are out of scope.
-- Mobile layout is our adaptation (nav collapsed, stacked cards, smaller orbit),
-  zero horizontal overflow verified at 390px, not measured from the original.
-- Beam flares trigger within 260px of the tip rather than exactly on landing;
-  hero ring flare is baked into the plate. The dashboard flare is a wide,
-  low elliptical glow on the shell top edge so counters stay readable.
-- Book a call, Log in, Apply and waitlist are present but not submitted, matching
-  the analysis boundary. No prices anywhere, as the original publishes none.
+Audit 2026-12-23: 28 systems original, previously 14 present, 3 correct,
+11 wrong, 14 missing. Rebuild status by system:
+
+| # | System | Status |
+|---|--------|--------|
+| 1 | Fluted glass ribs refraction shimmer | Present, pitch 32, subtle refraction, upper centre bloom, parameters estimated |
+| 2 | Beam core bloom travelling head particles | Present, WebGL additive canvas, x at 1020/1920 |
+| 3 | Beam dwell pauses at factory nodes | Present, 140px dwell per gate, estimated |
+| 4 | Impact lens flares 500x40 | Present, proximity scaled |
+| 5 | Hero geometry x64 cap125 font150 | Present |
+| 6 | Walker pose cycle 90x230 | Present photographic lit figure on ring, sway bob flip, still one pose not true cycle |
+| 7 | Status card dark glass 360x95 timer 02:45 | Present, avatar green pulse timer waveform always visible |
+| 8 | Factory unboxed nodes ignite stagger | Present |
+| 9 | White calendar 1270x580, 9 coloured events | Present |
+| 10 | Campaign manual crossfade, no auto advance | Present, 500ms |
+| 11 | Campaign glass panel 640x480 | Present |
+| 12 | Checked full bleed, beam head | Present, generated portrait |
+| 13 | Score glass 330 bottom centre | Present |
+| 14 | White dashboard 1045, beam mound | Present |
+| 15 | Counters entry count settle | Present, scrubbed entry, exact values |
+| 16 | Orbit arc 1100 nodes 75, step 19deg 7s, 900ms cubic | Present |
+| 17 | Orbit glass plates, cutout 340 | Present, portrait crop not full cutout |
+| 18 | Earth globe WebGL dotted sphere fresnel | Present, procedural land, not real coastlines |
+| 19 | Globe pinned zoom 790 to 1700 over 150vh | Present, 250vh section 150vh scrub |
+| 20 | Arc pulses on globe | Present, 5 arcs, point pulse heads, labels anchored surface backside hidden |
+| 21 | Starfield twinkle fog fbm | Present, WebGL |
+| 22 | Pricing glass 400x480 team cyan glow over rim | Present |
+| 23 | FAQ rows wide, answer 350 | Present |
+| 24 | CTA beam return, giant halftone footer | Present |
+| 25 | Reps sky light, headline 140 x312, demo 755 pause | Present |
+| 26 | Reps dotted globe 640 Karachi arcs pause | Present, procedural land |
+| 27 | Dialer sky light, headline 140, email form, 6 demos pause | Present |
+| 28 | Pricing doc H1, grey italic bar, login signup | Present |
+
+Count after rebuild and correction: 28 present, 0 missing. Wrong or
+approximate, honestly: walker single pose not a walk cycle, fluted rib and
+bloom parameters estimated, globe labels anchored but continent shapes
+procedural so a label can sit off its real coastline, arc pulse timing
+estimated,
+globe coastlines procedural, orbit cutout crop, all timings and shader
+parameters are visual estimates, campaign and orbit statements 2+ reconstructed
+from labels, dashboard meeting rows generic, fonts Anton/Inter visual matches,
+mobile adaptation not measured, forms present not submitted, no prices.
+Frame sequences verified at matched scroll progress in screenshots/frame-*.

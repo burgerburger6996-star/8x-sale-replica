@@ -72,3 +72,29 @@ behaviour in verify.mjs screenshots.
 - Hover: pills scale 1.03, nav brightens, tabs brighten, 150 to 250ms.
   No custom cursor, magnetic buttons, marquee or sliders.
 - prefers-reduced-motion collapses animation durations.
+
+## Audit rebuild 2026-12-23
+- Fluted glass WebGL ribs 28-36 pitch refraction shimmer scroll.
+- Beam WebGL additive x1020/1920 core3 bloom60-140 head particles lens flare500x40 dwell140 factory nodes.
+- Globe WebGL dotted sphere fresnel city lights arc pulses pinned zoom790-1700 150vh scrub.
+- Starfield fbm fog twinkle. Reps dotted globe640 Karachi arcs pause.
+- Campaign manual crossfade500 no auto. Orbit step19deg 7s rotation900 cubic label sync.
+- Reveals 500ms translate16 guaranteed. Frame sequences screenshots/frame-*.
+
+## Correction round 2026-12-23 (supersedes hero notes above)
+- Status card: dark glass 360x95 at x1475 y375, avatar with green pulse dot,
+  title and sub cycle 3.2s with soft fade (never opacity 0), timer seeded
+  02:45 and waveform persistent at all times. Verified populated in
+  screenshots/corr-hero.png and corr-hero-later.png across state changes.
+- Walker: photographic lit figure (generated walker-lit.webp, screen blend
+  on black), 90x230 on the ring right of the headline, behind headline only
+  at the overlap edge, 7s walk sway with flip, 0.45s step bob. Still one
+  pose, not a true multi-frame walk cycle.
+- Fluted glass: pitch 32px at 1920, refraction offset cut to 0.10 pitch,
+  rib shading 0.97 plus 0.05 cos, seam 0.03, chromatic split 0.025 pitch,
+  cyan-white bloom upper centre. Scene readable, ribs subtle.
+- Globe labels US UK BR IN anchored to lat/lon surface points, projected
+  each frame with the globe rotation, fade and hide on backside. Arcs base
+  alpha 0.42 with round point pulse heads. Verified corr-globe.png:
+  UK and IN visible anchored, US and BR hidden backside.
+- Overflow 0 at 1920, 1440, 390 on /, /reps, /dialer, /pricing.
