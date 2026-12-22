@@ -43,10 +43,10 @@ export function Reps({ go }) {
       <div className="btnrow"><a className="pill dark" href="#apply">Apply now</a><a className="ghostbtn" href="#started">See how it works</a></div>
       <p className="micro">Free to apply · 100% remote · Cash out at US$50 or more</p>
       <div className="democard democard755 rv">
-        <div className="floatcard fc1" style={{ left: -168, top: 64 }}><b>Meeting booked</b><span>Pending confirmation</span></div>
-        <div className="floatcard fc2" style={{ right: -168, top: 96 }}><b>Score 3.6 / 5</b><span>Feedback after the call</span></div>
-        <div className="floatcard fc3" style={{ left: -150, bottom: 88 }}><b>Queue +4</b><span>Real leads, ready to call</span></div>
-        <div className="floatcard fc4" style={{ right: -150, bottom: 56 }}><b>Cash out US$50</b><span>100% remote</span></div>
+        <div className="floatcard fc1"><span className="fcicon green" aria-hidden="true">✓</span><span className="fctext"><b>Meeting booked</b><span className="fcsub">Pending confirmation</span></span></div>
+        <div className="floatcard fc2"><span className="fcicon amber" aria-hidden="true">★</span><span className="fctext"><b>Score 3.6 / 5</b><span className="fcsub">Feedback after the call</span></span></div>
+        <div className="floatcard fc3"><span className="fcicon blue" aria-hidden="true">☰</span><span className="fctext"><b>Queue +4</b><span className="fcsub">Real leads, ready to call</span></span></div>
+        <div className="floatcard fc4"><span className="fcicon teal" aria-hidden="true">$</span><span className="fctext"><b>Cash out US$50</b><span className="fcsub">100% remote</span></span></div>
         <div className="live"><span className="livedot" />Live call · Jordan Saito, Online skincare brand <span style={{ marginLeft: 'auto', fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', color: '#7a969f' }}>02:45</span>
           <button type="button" className="pausebtn" aria-pressed={demoPaused} aria-label={demoPaused ? 'Play call demo' : 'Pause call demo'} onClick={() => setDemoPaused(v => !v)}>{demoPaused ? 'Play demo' : 'Pause demo'}</button></div>
         <div className={'waveform' + (demoPaused ? ' paused' : '')} aria-hidden="true">
