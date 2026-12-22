@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { FlutedGlass, BeamCanvas, GlobeCanvas, Starfield } from './gl.jsx'
 
 export function useReveal(dep) {
   useEffect(() => {
     const els = document.querySelectorAll('.rv,.calendar,.globe')
-    const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: 0.18 })
+    const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: 0.05 })
     els.forEach(el => io.observe(el))
-    return () => io.disconnect()
+    const t = setTimeout(() => els.forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight) el.classList.add('in') }), 900)
+    return () => { io.disconnect(); clearTimeout(t) }
   }, [dep])
 }
 export const Flare = () => <div className="flare" data-flare aria-hidden="true" />
@@ -17,20 +19,20 @@ const STATES = [
   { t: 'On your calendar', s: 'Showed up and qualified' },
 ]
 function StatusCard() {
-  const [i, setI] = useState(0); const [sec, setSec] = useState(0)
-  useEffect(() => { const id = setInterval(() => { setI(v => (v + 1) % 4); setSec(0) }, 3200); return () => clearInterval(id) }, [])
+  const [i, setI] = useState(0); const [sec, setSec] = useState(165)
+  useEffect(() => { const id = setInterval(() => { setI(v => (v + 1) % 4); setSec(165) }, 3200); return () => clearInterval(id) }, [])
   useEffect(() => { const id = setInterval(() => setSec(v => v + 1), 1000); return () => clearInterval(id) }, [])
   const st = STATES[i]
-  return <div className="statuscard"><div className="st" key={i}>
-    <div className="row"><span className="avatar">8x</span>{st.t}{st.timer && <span className="timer">0:{String(sec).padStart(2, '0')}</span>}</div>
-    <div className="sub">{st.s}</div>
-    {st.timer && <div className="wave">{[14, 22, 10, 26, 16, 24, 12, 20, 15, 23, 11, 18].map((h, k) => <i key={k} style={{ height: h, animationDelay: k * 0.08 + 's' }} />)}</div>}
-    <a href="#how-it-works">See how it works ↓</a>
-  </div></div>
+  return <div className="statuscard">
+    <span className="avatar">8x<i className="greenpulse" /></span>
+    <div className="stmid" key={i}><div className="sttitle">{st.t}</div><div className="sub">{st.s}</div></div>
+    <div className="stright"><span className="timer">{Math.floor(sec/60)}:{String(sec%60).padStart(2,'0')}</span>
+      <div className="wave">{[14, 22, 10, 26, 16, 24, 12, 20, 15, 23, 11, 18].map((h, k) => <i key={k} style={{ height: h, animationDelay: k * 0.08 + 's' }} />)}</div></div>
+  </div>
 }
 const Walker = () => (
   <div className="walker" aria-hidden="true"><div className="walkcrop">
-    <img src="/generated/walker.webp" alt="" />
+    <img src="/generated/walker-lit.webp" alt="" />
   </div></div>
 )
 
@@ -54,22 +56,22 @@ function Factory() {
     }
     on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on)
   }, [])
-  const meets = { 1: ['10:30', 'Intro call'], 2: ['14:00', 'Qualified'], 4: ['09:15', 'Discovery'], 5: ['16:45', 'Booked by 8x'] }
+  const meets = { 0: [['09:00','Intro call','#25c7ea'],['15:30','Discovery','#7c5cff']], 1: [['10:30','Qualified','#22c55e'],['16:00','Follow-up','#f59e0b']], 2: [['11:00','Booked by 8x','#25c7ea']], 3: [['09:15','Discovery','#ec4899'],['14:45','Qualified','#22c55e']], 4: [['10:00','Intro call','#f59e0b'],['16:45','Booked by 8x','#25c7ea']] }
   return <section className="factory" id="how-it-works" ref={ref}><div className="wrap">
     <div className="grid">
       <div className="lead rv"><div className="kicker">How it works</div>
         <h2 style={{ marginTop: 16 }}>The meeting factory. <span className="cy">Five gates, a check or a person behind each one.</span></h2>
         <p>What comes out is a meeting that showed up and qualified.</p></div>
       <div className="gates">{GATES.map(([t, p], i) => (
-        <div className="gate glass rv" key={t}><span className="node" /><span className="num">0{i + 1}</span>
+        <div className="gate rv" data-beam-dwell key={t}><span className="node" /><span className="num">0{i + 1}</span>
           <div><h3>{t}</h3><p>{p}</p></div></div>))}
       </div>
     </div>
-    <div style={{ position: 'relative' }}><Flare />
-      <div className="calendar glass">
+    <div style={{ position: 'relative' }} data-flare>
+      <div className="calendar" data-flare>
         <div className="chead"><b>Your calendar</b><span className="chip ok">Meetings booked by 8x</span></div>
         <div className="calgrid">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => (
-          <div className="calday" key={d}>{d}{meets[i] && <div className="meet" style={{ transitionDelay: (i * 0.12) + 's' }}>{meets[i][0]}<small>{meets[i][1]}</small></div>}</div>))}
+          <div className="calday" key={d}><span className="dnum">{12+i}</span>{d}{(meets[i]||[]).map(([t,label,c],k)=><div className="meet" key={label+t} style={{ background:c, transitionDelay: ((i*2+k) * 0.06) + 's' }}>{t}<small>{label}</small></div>)}</div>))}
         </div>
       </div>
     </div>
@@ -84,19 +86,18 @@ const CAMP = [
   { tab: 'Every rep watched by a person', k: 'The floor', h: <>Every rep <span className="cy">watched by a person</span>, every real conversation checked.</>, rows: [['Seven skills scored', 'Every call'], ['Conduct flags', 'Human queue'], ['Operator confirms', 'Each meeting']] },
 ]
 function Campaign() {
-  const [i, setI] = useState(0); const [cycle, setCycle] = useState(0)
-  useEffect(() => { const id = setInterval(() => setI(v => (v + 1) % 5), 5500); return () => clearInterval(id) }, [cycle])
-  const pick = k => { setI(k); setCycle(c => c + 1) }
+  const [i, setI] = useState(0)
+  const pick = k => setI(k)
   const c = CAMP[i]
   return <section className="campaign"><div className="wrap">
-    <div className="rv"><h2>What runs under <span className="cy">your campaign.</span></h2>
+    <div className="rv"><h2>What runs under<br /><span className="cy">your campaign.</span></h2>
       <p className="sub">The script, the leads, the checks and the floor, run for you.</p></div>
     <div className="campgrid">
       <div className="tabs" role="tablist">{CAMP.map((t, k) => (
         <button key={t.tab} role="tab" aria-selected={i === k} className={'tab' + (i === k ? ' on' : '')} onClick={() => pick(k)}>
-          <span className="n">0{k + 1}</span>{t.tab}{i === k && <span className="prog" key={cycle} />}</button>))}
+          <span className="n">0{k + 1}</span>{t.tab}</button>))}
       </div>
-      <div className="panel glass"><Flare />
+      <div className="panel glass" data-flare>
         <div className="swap" key={i}><div className="kicker">{c.k}</div><h3>{c.h}</h3>
           <div className="uirows">{c.rows.map(([a, b]) => <div className="uirow" key={a}><span className="dot" />{a}<span className="tag">{b}</span></div>)}</div>
         </div>
@@ -114,9 +115,11 @@ const SKILLS = [['Opening', 4], ['Questions', 4], ['Objections', 3], ['Price', 4
 function Checked() {
   const [i, setI] = useState(0)
   return <section className="checked"><div className="wrap">
-    <h2 className="rv">Every real conversation <span className="cy">is checked.</span></h2>
-    <div className="portraitwrap"><Flare />
-      <img src="/generated/portrait.webp" alt="A rep in a headset, in the middle of a call, lit by one shaft of light in the dark" loading="lazy" />
+    <img className="checkedbg" src="/generated/portrait.webp" alt="" loading="lazy" />
+    <div className="checkedshade" />
+    <h2 className="rv">Every real conversation<br /><span className="cy">is checked.</span></h2>
+    <div className="portraitwrap" data-flare>
+      <span className="beamhead" aria-hidden="true" />
       <div className="checkcard glass" key={i}><h3>{CHECKS[i].h}</h3><p>{CHECKS[i].p}</p>
         {i === 0 && <><div className="score" style={{ marginTop: 16 }}>76<small> / 100</small></div>
           <div className="bars">{SKILLS.map(([s, v]) => <div className="bar" key={s}><span>{s}</span><span className="track"><span className="fill" style={{ display: 'block', width: v * 20 + '%' }} /></span><span>{v}/5</span></div>)}</div></>}
@@ -143,7 +146,7 @@ function Dashboard() {
       cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
         const el = ref.current; if (!el) return
         const r = el.getBoundingClientRect()
-        const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.95)))
+        const p = Math.min(1, Math.max(0, (innerHeight * 0.92 - r.top) / (innerHeight * 0.55)))
         const e = 1 - Math.pow(1 - p, 3)
         el.querySelectorAll('[data-count]').forEach(n => { n.textContent = Math.round(+n.dataset.count * e).toLocaleString('en-US') })
         el.querySelectorAll('[data-fill]').forEach(n => { n.style.width = (+n.dataset.fill * e) + '%' })
@@ -157,7 +160,7 @@ function Dashboard() {
     <div className="rv"><h2>Your dashboard.</h2><p className="sub">Leads to qualified, and each meeting’s status.</p></div>
     <div className="dashbtns">{['Overview', 'Qualification', 'Meetings'].map((b, k) => <button key={b} className={page === k ? 'on' : ''} onClick={() => setPage(k)}>{b}</button>)}</div>
   </div>
-    <div className="dashshell glass"><Flare /><div className="topglow" />
+    <div className="dashshell" data-flare><div className="topglow" />
       <div className="dashpan" style={{ willChange: 'transform' }}>
         <div className="dashtrack" style={{ transform: `translateX(-${page * 100}%)` }}>
           <div className="dashpage">{nav}<div className="dashmain">
@@ -196,17 +199,17 @@ function Orbit() {
   const [i, setI] = useState(4); const [live, setLive] = useState(false); const [cycle, setCycle] = useState(0); const ref = useRef(null)
   useEffect(() => {
     const io = new IntersectionObserver(es => setLive(es[0].isIntersecting), { threshold: 0.25 })
-    if (ref.current) io.observe(ref.current); return () => io.disconnect()
+    if (ref.current) io.observe(ref.current); return () => { io.disconnect(); clearTimeout(t) }
   }, [])
-  useEffect(() => { if (!live) return; const id = setInterval(() => setI(v => (v + 1) % 9), 5000); return () => clearInterval(id) }, [live, cycle])
+  useEffect(() => { if (!live) return; const id = setInterval(() => setI(v => (v + 1) % 9), 7000); return () => clearInterval(id) }, [live, cycle])
   const pick = k => { setI(k); setCycle(c => c + 1) }
-  const step = 16, R = 560
+  const step = 19, R = 550
   return <section className="orbit" ref={ref}>
     <div className="wrap"><h2 className="rv">How it all <span className="cy">connects.</span></h2>
       <div className="stmt"><div className="lab">{ORBIT[i][0]} · {ORBIT[i][2]}</div><h3 key={i}>{ORBIT[i][3]}</h3></div>
     </div>
-    <div className="orbitstage"><div className="stars" /><Flare />
-      <img className="earth" src="/generated/earth.webp" alt="" loading="lazy" />
+    <div className="orbitstage"><Starfield className="stars" /><span data-flare className="flareanchor" />
+      <div className="earthglobe"><GlobeCanvas size={1500} zoom={1} /></div>
       <div className="petal glass l"><b>Discovery call</b><p>We walk your offer, your ideal customer and your rules.</p></div>
       <div className="petal glass r"><b>Campaign rules</b><p>Nothing goes live until you submit it and 8x approves it.</p></div>
       <span className="floatlab" style={{ left: '16%', top: 150, transform: 'rotate(-5deg)' }}>Seven skills scored</span>
@@ -231,15 +234,25 @@ const TIERS = [
   ['Team', 'One campaign, several markets', ['One campaign, several markets', 'Localised follow-up emails', 'Every conversation checked', 'Dashboard outcomes'], ['US', 'UK', 'BR', 'MX'], false],
   ['Scale', 'Several campaigns, sustained volume', ['Several campaigns at once', 'Sustained dialing volume', 'Every conversation checked', 'Dashboard outcomes'], ['US', 'UK', 'BR', 'MX', 'IN'], false],
 ]
+function GlobeZoom() {
+  const ref = useRef(null); const [p, setP] = useState(0)
+  useEffect(() => {
+    let raf = 0
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const el = ref.current; if (!el) return
+      const r = el.getBoundingClientRect()
+      setP(Math.min(1, Math.max(0, -r.top / (el.offsetHeight - innerHeight))))
+    }) }
+    on(); addEventListener('scroll', on, { passive: true }); return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+  }, [])
+  const d = 790 + (1700 - 790) * p
+  return <div className="globepin" ref={ref}><div className="globesticky" data-flare>
+    <div className="globe" style={{ width: d, height: d }}><GlobeCanvas size={1700} zoom={p} labels={[['US', 39, -98], ['UK', 54, -2], ['BR', -14, -52], ['IN', 21, 78]]} />
+    </div></div></div>
+}
 function Pricing() {
   return <section className="pricing" id="pricing"><div className="wrap">
-    <div className="globe"><Flare /><img src="/generated/earth.webp" alt="" loading="lazy" />
-      <svg viewBox="0 0 760 760"><path d="M120 520 Q 380 180 640 470" /><path d="M200 600 Q 420 300 600 560" /><path d="M90 420 Q 360 90 660 380" /></svg>
-      <span className="flagchip" style={{ left: '16%', top: '30%' }}>US</span>
-      <span className="flagchip" style={{ right: '14%', top: '24%', animationDelay: '.6s' }}>UK</span>
-      <span className="flagchip" style={{ left: '26%', bottom: '22%', animationDelay: '1.1s' }}>BR</span>
-      <span className="flagchip" style={{ right: '24%', bottom: '30%', animationDelay: '1.6s' }}>IN</span>
-    </div>
+    <GlobeZoom />
     <h2 className="rv">Start with <span className="cy">one campaign.</span></h2>
     <p className="sub rv">Custom pricing, quoted on the call.</p>
     <div className="tiers">{TIERS.map(([t, w, feats, flags, hot], k) => (
@@ -262,7 +275,7 @@ export const FAQ = [
 ]
 function Faq() {
   const [i, setI] = useState(0); const [q, setQ] = useState('')
-  return <section className="faqsec"><div className="faqpanel"><Flare />
+  return <section className="faqsec"><div className="faqpanel" data-flare>
     <h2>Questions, <span className="cy">answered.</span></h2>
     <div className="faqgrid">
       <div>{FAQ.map(([t], k) => <button key={t} className={'faqtab' + (i === k ? ' on' : '')} onClick={() => setI(k)}>{t}</button>)}
@@ -309,9 +322,9 @@ export default function Home({ go }) {
     return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf) }
   }, [])
   return <div ref={wrapRef} style={{ position: 'relative' }}>
-    <div className="beamwrap" aria-hidden="true"><div className="beamtrack" /><div className="beamfill" ref={fillRef} /><div className="beamtip" ref={tipRef} /></div>
-    <section className="hero">
-      <img className="bg" src="/generated/hero-room.webp" alt="" />
+    <BeamCanvas /><div className="beamfill" ref={fillRef} style={{display:'none'}} />
+    <section className="hero" data-flare>
+      <FlutedGlass src="/generated/hero-room.webp" className="bg fluted" />
       <div className="shade" /><Walker />
       <div className="inner">
         <p className="lines">Certified reps who book qualified meetings.<br />Every meeting is confirmed by a person.</p>
@@ -323,7 +336,7 @@ export default function Home({ go }) {
     <Factory /><Campaign /><Checked /><Dashboard /><Orbit /><Pricing /><Faq />
     <section className="cta-sec" id="brief">
       <img className="bg" src="/generated/hall.webp" alt="A dark hall: people standing in silhouette before a giant wall of light, the floor mirroring them" loading="lazy" />
-      <div className="shade" /><Flare />
+      <div className="shade" /><span data-flare className="flareanchor" />
       <div className="inner rv"><h2>Brief us on <span className="cy">what you sell.</span></h2>
         <p>We walk your offer, your ideal customer and your rules, and show you what the campaign would look like.</p>
         <a className="pill dark" href="#brief">Book a call</a>

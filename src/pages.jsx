@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useReveal } from './home.jsx'
+import { GlobeCanvas } from './gl.jsx'
 
 const COUNTRIES = ['United States', 'Brazil', 'Mexico', 'India', 'Türkiye', 'Portugal', 'Spain', 'Philippines', 'United Kingdom', 'South Africa', 'Pakistan', 'Croatia', 'Greece', 'Bulgaria', 'Romania', 'Serbia', 'Italy', 'Netherlands']
 const STEPS = [
@@ -18,28 +19,53 @@ const REPS_FAQ = [
   ['What does the AI do on my calls?', 'It scores your calls after they end. Calls with a real conversation get a transcript and a score on 7 skills, with written feedback and the one sentence to say differently next time. During a call, you see a live transcript next to your script and a guide to common objections.'],
   ['What do I need to start, and where can I work from?', "You need a computer with a modern browser, a working microphone, a stable internet connection, and a quiet place to take calls. You also need a personal mobile number from a country we work in, and you must be 18 or over. You work remotely and choose when to dial, within your prospects' business hours: Monday to Friday, 9:00 AM to 5:59 PM in their time zone. If you call another country, that can mean evenings or nights where you live."],
 ]
+const REPS_BUBBLES = [
+  ['them', 'Prospect', 'We already have someone for this.'],
+  ['you', 'You · objection guide', 'That makes sense. What does it do for you today?'],
+  ['them', 'Prospect', 'It books meetings. But it costs a lot for what we get.'],
+  ['you', 'You', 'Agree it is a fair point, then walk them through the numbers. Shall we book a short meeting?'],
+]
 export function Reps({ go }) {
   useReveal('reps')
+  const [demoPaused, setDemoPaused] = useState(false)
+  const [activeBubble, setActiveBubble] = useState(0)
+  const [globePaused, setGlobePaused] = useState(false)
+  useEffect(() => {
+    if (demoPaused) return undefined
+    const id = setInterval(() => setActiveBubble(v => (v + 1) % REPS_BUBBLES.length), 2400)
+    return () => clearInterval(id)
+  }, [demoPaused])
   return <div className="lightpage">
-    <section className="repshero"><div className="wrap">
+    <section className="repshero skyhero"><div className="wrap x312">
       <div className="kicker" style={{ color: '#0e9dc4' }}>For sales reps</div>
-      <h1 style={{ marginTop: 18 }}>Learn to sell.<br /><span className="cy">Get paid to do it.</span></h1>
+      <h1 style={{ marginTop: 18 }}>Learn to sell.<br /><span>Get paid to do it.</span></h1>
       <p className="sub">No experience needed. Pass a live interview, train with our team, then get paid to call real leads.</p>
       <div className="btnrow"><a className="pill dark" href="#apply">Apply now</a><a className="ghostbtn" href="#started">See how it works</a></div>
       <p className="micro">Free to apply · 100% remote · Cash out at US$50 or more</p>
-      <div className="democard rv">
-        <div className="live"><span className="livedot" />Live call · Jordan Saito, Online skincare brand <span style={{ marginLeft: 'auto', fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', color: '#7a969f' }}>02:45</span></div>
-        <div className="bubble them"><small>Prospect</small>We already have someone for this.</div>
-        <div className="bubble you"><small>You · objection guide</small>That makes sense. What does it do for you today?</div>
-        <div className="bubble them"><small>Prospect</small>It books meetings. But it costs a lot for what we get.</div>
-        <div className="bubble you"><small>You</small>Agree it is a fair point, then walk them through the numbers. Shall we book a short meeting?</div>
+      <div className="democard democard755 rv">
+        <div className="floatcard fc1" style={{ left: -168, top: 64 }}><b>Meeting booked</b><span>Pending confirmation</span></div>
+        <div className="floatcard fc2" style={{ right: -168, top: 96 }}><b>Score 3.6 / 5</b><span>Feedback after the call</span></div>
+        <div className="floatcard fc3" style={{ left: -150, bottom: 88 }}><b>Queue +4</b><span>Real leads, ready to call</span></div>
+        <div className="floatcard fc4" style={{ right: -150, bottom: 56 }}><b>Cash out US$50</b><span>100% remote</span></div>
+        <div className="live"><span className="livedot" />Live call · Jordan Saito, Online skincare brand <span style={{ marginLeft: 'auto', fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', color: '#7a969f' }}>02:45</span>
+          <button type="button" className="pausebtn" aria-pressed={demoPaused} aria-label={demoPaused ? 'Play call demo' : 'Pause call demo'} onClick={() => setDemoPaused(v => !v)}>{demoPaused ? 'Play demo' : 'Pause demo'}</button></div>
+        <div className={'waveform' + (demoPaused ? ' paused' : '')} aria-hidden="true">
+          {[10, 18, 26, 14, 30, 20, 34, 16, 24, 32, 12, 22, 28, 15, 31, 19, 25, 13, 29, 21, 17, 27, 11, 23].map((h, i) => <span key={i} style={{ height: h }} />)}
+        </div>
+        {REPS_BUBBLES.map(([side, who, text], i) => (
+          <div className={'bubble ' + side + (i === activeBubble ? ' active on' : '')} key={who + text}><small>{who}</small>{text}</div>))}
         <p style={{ marginTop: 20, fontSize: 13.5, color: '#7a969f' }}>Queue: D. Chen, A. Okafor, J. Park +4 · The booking bonus shows as pending until we confirm the booking is genuine.</p>
       </div>
       <div className="langrow">{['English', 'Português', 'Español', 'हिन्दी', 'Türkçe'].map(l => <span key={l}>{l}</span>)}</div>
     </div></section>
-    <section className="lightsec" style={{ paddingTop: 40 }}><div className="wrap">
+    <section className="lightsec globesec" style={{ paddingTop: 40 }}><div className="wrap x312">
       <h2 className="rv">Work from <span className="cy">anywhere.</span></h2>
       <p className="sub rv">Reps in 18 countries call from a browser, during their prospects' business hours. No office, no phone bill.</p>
+      <div className="globewrap">
+        <GlobeCanvas size={640} light paused={globePaused} zoom={1} />
+        <span className="karachi">Karachi, Pakistan</span>
+        <button type="button" className="pausebtn" aria-pressed={globePaused} aria-label={globePaused ? 'Play globe' : 'Pause globe'} onClick={() => setGlobePaused(v => !v)}>{globePaused ? 'Play globe' : 'Pause globe'}</button>
+      </div>
       <div className="kicker" style={{ color: '#0e9dc4', marginTop: 44 }}>Countries we work in</div>
       <div className="countrychips">{COUNTRIES.map(c => <span key={c}>{c}</span>)}</div>
     </div></section>
@@ -90,10 +116,11 @@ export function Reps({ go }) {
 export function PricingDoc({ go }) {
   return <div className="docpage">
     <div className="docbar"><a className="logo" href="/" onClick={go}><b style={{ color: '#0e9dc4' }}>8x</b> SALES</a>
-      <nav><a href="/reps" onClick={go}>For sales reps</a><a href="/" onClick={go}>For companies</a><a href="/dialer" onClick={go}>Dialer</a></nav></div>
+      <nav><a href="/reps" onClick={go}>For sales reps</a><a href="/" onClick={go}>For companies</a><a href="/dialer" onClick={go}>Dialer</a><a href="#login">Log in</a><a className="docsignup" href="#signup">Sign up</a></nav></div>
     <main className="doc">
-      <h1>Pricing: Pilot, Team and Scale, quoted per campaign</h1>
-      <blockquote>Custom pricing, quoted on the call. 8x publishes no rate card.</blockquote>
+      <h1 style={{ fontSize: 36, whiteSpace: 'nowrap' }}>8x pricing</h1>
+      <blockquote className="docgreybar" style={{ background: '#eeeeee', color: '#555555', fontStyle: 'italic', borderLeft: '3px solid #bbbbbb', padding: '14px 18px' }}>Custom pricing, quoted on the call. 8x publishes no rate card.</blockquote>
+      <p>Pricing: Pilot, Team and Scale, quoted per campaign</p>
       <h2>Engagement sizes</h2>
       <ul>
         <li><b>Pilot</b>: One campaign, one market.</li>
@@ -122,6 +149,14 @@ const FEATS = [
   ['Run the floor from anywhere.', 'Listen in, whisper to a rep, dial together in a team room and read every number defined.', 'See Floor and reports', 'Sam is on a call with Jordan Lee at Globex, Priya is dialing five lines, Dev is logging the outcome of a call and Mei is paused. Alex listens to Sam’s call, muted, then switches to Whisper.'],
   ['Lands where your team works.', 'Calls and meetings go to HubSpot, bookings to Google Calendar with Meet, and notices to Slack.', 'See Integrations', 'Sam confirms Meeting booked as the call’s outcome, and the call is logged to Jordan’s activity in HubSpot. Then the meeting lands above it, on Google Meet.'],
 ]
+const FEAT_ROWS = [
+  ['Elena Ruiz, Acme · Voicemail, screened out', 'Marcus Webb, Initech · No answer', 'Rachel Shah, Northbeam · Busy', 'Jordan Lee, Globex · Answered'],
+  ['200 VPs of Sales at US fintechs', 'Apex asks before it spends credits', 'Approve · Reject · Open in 8x', '188 leads added to Q4 fintech'],
+  ['Nina Patel · direct line 88, mobile 42', 'Jordan Lee · direct line 81, mobile 58', 'Ana Costa · mobile 74', 'Tom Becker · direct line 63', 'Elena Ruiz · direct line 34'],
+  ['Jordan Lee asks how fast they could see it', 'Coach writes the rep’s next line', 'Two open times in Jordan’s time', 'Nothing booked until the rep clicks'],
+  ['Sam · on a call with Jordan Lee at Globex', 'Priya · dialing five lines', 'Dev · logging the outcome of a call', 'Mei · paused', 'Alex · Listen, then Whisper'],
+  ['Sam confirms Meeting booked', 'Call logged to Jordan’s activity in HubSpot', 'Meeting lands on Google Calendar', 'Google Meet link attached'],
+]
 const COMPLIANCE = [
   'Every US number checked against the national do-not-call registry, at import and before each dial',
   'One do-not-contact list across your campaigns, written as prospects ask',
@@ -144,21 +179,36 @@ const DIALER_FAQ = [
 export function Dialer({ go }) {
   useReveal('dialer')
   const [email, setEmail] = useState('')
+  const [joined, setJoined] = useState(false)
+  const [featIdx, setFeatIdx] = useState(() => FEATS.map(() => 0))
+  const [featPaused, setFeatPaused] = useState(() => FEATS.map(() => false))
+  useEffect(() => {
+    const id = setInterval(() => {
+      setFeatIdx(prev => prev.map((v, i) => featPaused[i] ? v : (v + 1) % FEAT_ROWS[i].length))
+    }, 1800)
+    return () => clearInterval(id)
+  }, [featPaused])
+  const joinWaitlist = e => { e.preventDefault(); setJoined(true) }
   const lines = [['Acme', 'Elena Ruiz', 'Voicemail · screened out'], ['Initech', 'Marcus Webb', 'No answer'], ['Tallgrass', 'Tom Becker', 'No answer'], ['Northbeam', 'Rachel Shah', 'Busy'], ['Globex', 'Jordan Lee, VP of Sales', 'Answered']]
-  return <div>
-    <section className="dialerhero"><div className="wrap">
+  return <div className="dialersky">
+    <section className="dialerhero skyhero"><div className="wrap x312">
       <div className="kicker">8x Dialer · Waitlist open · US calling first</div>
       <h1>Power dialer: five lines at once, <span className="cy">AI on every call</span></h1>
       <p className="sub">The power dialer that logs, books and syncs for you.</p>
+      <form className="emailform waitbox" onSubmit={joinWaitlist}>
+        <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Work email" aria-label="Work email" />
+        <button className="pill" type="submit">Join the waitlist</button>
+      </form>
+      {joined && <p className="joinedmsg" role="status">You’re on the waitlist. We invite teams in small groups, US calling first.</p>}
       <a className="pill" href="#features">See the features</a>
       <div className="session glass rv">
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-          <b style={{ color: '#fff' }}>Power session · five lines</b><span className="chip">Sam is dialing</span></div>
+          <b>Power session · five lines</b><span className="chip">Sam is dialing</span></div>
         <div className="linegrid">{lines.map(([co, who, st], i) => (
           <div className={'linecard' + (i === 4 ? ' answered' : '')} key={co}><b>{co}</b>{who}
-            <div className="stt" style={{ color: i === 4 ? 'var(--cyan)' : 'var(--muted)' }}>{st}</div></div>))}
+            <div className="stt" style={{ color: i === 4 ? '#0e9dc4' : '#7a969f' }}>{st}</div></div>))}
         </div>
-        <p style={{ marginTop: 22, color: 'var(--muted)', fontSize: 15, lineHeight: 1.65 }}>
+        <p style={{ marginTop: 22, fontSize: 15, lineHeight: 1.65 }}>
           Jordan says they already use a dialer; the AI coach suggests acknowledging it and asking what slows their reps down; Sam asks.
           The AI picks Meeting booked as the outcome and Sam confirms: the call is logged to HubSpot and the meeting is in Google Calendar
           for Thursday at 2:00 PM with a Meet link.</p>
@@ -167,43 +217,53 @@ export function Dialer({ go }) {
         {[['5', 'lines a rep can dial at once'], ['3', 'phones a lead can carry, tried in order'], ['7', 'sections on every conversation’s scorecard'], ['0', 'annual contracts']].map(([v, l]) => (
           <div key={l}><div className="v">{v}</div><div className="l">{l}</div></div>))}
       </div>
-      <p style={{ marginTop: 44, color: 'var(--muted)' }}>Built on 8x’s own sales floor: 100,000+ dials placed on this dialer since June 2026.</p>
+      <p style={{ marginTop: 44, color: '#4a6a74' }}>Built on 8x’s own sales floor: 100,000+ dials placed on this dialer since June 2026.</p>
     </div></section>
-    <div className="wrap" id="features">
+    <div className="wrap x312" id="features">
       {FEATS.map(([t, p, see, mock], i) => (
         <section className="feat" key={t} style={i % 2 ? { direction: 'rtl' } : undefined}>
           <div style={{ direction: 'ltr' }} className="rv"><h2>{t}</h2><p>{p}</p><a className="see" href="#features">{see} →</a></div>
-          <div className="mock glass rv d1" style={{ direction: 'ltr' }}><div className="kicker" style={{ marginBottom: 16 }}>Example</div><p>{mock}</p></div>
+          <div className={'mock glass rv d1' + (featPaused[i] ? ' paused' : '')} style={{ direction: 'ltr' }}>
+            <div className="mockhead"><div className="kicker">Example</div>
+              <button type="button" className="demopause pausebtn" aria-pressed={featPaused[i]}
+                aria-label={(featPaused[i] ? 'Play ' : 'Pause ') + t + ' demo'}
+                onClick={() => setFeatPaused(prev => prev.map((v, j) => j === i ? !v : v))}>{featPaused[i] ? 'Play demo' : 'Pause demo'}</button></div>
+            <div className="mockrows">{FEAT_ROWS[i].map((row, j) => (
+              <div className={'mockrow' + (j === featIdx[i] ? ' on' : '')} key={row}>{row}</div>))}
+            </div>
+            <p>{mock}</p>
+          </div>
         </section>))}
       <section style={{ padding: '90px 0' }}>
         <h2 className="rv">Compliance <span className="cy">built in.</span></h2>
-        <p className="rv" style={{ marginTop: 18, color: 'var(--muted)', fontSize: 17.5 }}>8x reviews every business before its first call, and the dialer runs these checks on every dial.</p>
+        <p className="rv" style={{ marginTop: 18, fontSize: 17.5 }}>8x reviews every business before its first call, and the dialer runs these checks on every dial.</p>
         <ul className="complist">{COMPLIANCE.map(c => <li key={c}>{c}</li>)}</ul>
-        <p style={{ marginTop: 22, color: 'var(--muted)', fontSize: 14 }}>These are checks the product runs, not legal advice.</p>
-        <p style={{ marginTop: 14, color: 'var(--muted)', fontSize: 13.5 }}>HubSpot is the CRM at launch. Anything else connects through signed webhooks. HubSpot, Gmail, Google Calendar, Google Meet and Slack are trademarks of their owners; shown to name the tools 8x connects to.</p>
+        <p style={{ marginTop: 22, fontSize: 14 }}>These are checks the product runs, not legal advice.</p>
+        <p style={{ marginTop: 14, fontSize: 13.5 }}>HubSpot is the CRM at launch. Anything else connects through signed webhooks. HubSpot, Gmail, Google Calendar, Google Meet and Slack are trademarks of their owners; shown to name the tools 8x connects to.</p>
       </section>
       <section style={{ padding: '70px 0', textAlign: 'center' }}>
         <h2 className="rv">Need more reps? <span className="cy">8x can run the calling for you.</span></h2>
-        <p className="rv" style={{ margin: '20px auto 32px', color: 'var(--muted)', fontSize: 18, maxWidth: 640 }}>Our certified reps work your campaign and book qualified meetings on your calendar.</p>
+        <p className="rv" style={{ margin: '20px auto 32px', fontSize: 18, maxWidth: 640 }}>Our certified reps work your campaign and book qualified meetings on your calendar.</p>
         <a className="pill" href="/" onClick={go}>Managed sales force</a>
       </section>
       <section style={{ padding: '70px 0' }}>
         <h2 className="rv">Straight <span className="cy">answers.</span></h2>
         <div className="faqplain">{DIALER_FAQ.map(([q, a], i) => (
-          <details key={q} open={i === 0} style={{ background: 'rgba(11,74,94,.4)', border: '1px solid rgba(140,220,240,.16)' }}>
-            <summary style={{ color: '#fff' }}>{q}</summary><p style={{ color: 'var(--muted)' }}>{a}</p></details>))}
+          <details key={q} open={i === 0}>
+            <summary>{q}</summary><p>{a}</p></details>))}
         </div>
       </section>
       <section style={{ padding: '100px 0 130px', textAlign: 'center' }} id="waitlist">
         <h2 className="rv">Get your invite to <span className="cy">8x Dialer.</span></h2>
-        <p className="rv" style={{ marginTop: 20, color: 'var(--muted)', fontSize: 18 }}>Join the waitlist with your work email. We invite teams in small groups, US calling first.</p>
-        <form className="waitbox" onSubmit={e => e.preventDefault()}>
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Work email" aria-label="Work email" />
+        <p className="rv" style={{ marginTop: 20, fontSize: 18 }}>Join the waitlist with your work email. We invite teams in small groups, US calling first.</p>
+        <form className="emailform waitbox" onSubmit={joinWaitlist}>
+          <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Work email" aria-label="Work email" />
           <button className="pill" type="submit">Join the waitlist</button>
         </form>
+        {joined && <p className="joinedmsg" role="status">You’re on the waitlist. We invite teams in small groups, US calling first.</p>}
       </section>
-      <div className="lightfooter" style={{ borderColor: 'rgba(140,220,240,.16)', color: 'var(--muted)' }}>
-        <span><b style={{ color: '#fff' }}>8x SALES</b> · Dialer</span>
+      <div className="lightfooter">
+        <span><b>8x SALES</b> · Dialer</span>
         <span><a href="/" onClick={go}>Managed sales force</a> · <a href="/reps" onClick={go}>For sales reps</a> · <a href="/pricing" onClick={go}>Pricing</a></span>
         <span>© 8x Sales. Replica built for study.</span>
       </div>
