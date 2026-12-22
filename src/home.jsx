@@ -4,10 +4,11 @@ import { FlutedGlass, BeamCanvas, GlobeCanvas, Starfield } from './gl.jsx'
 export function useReveal(dep) {
   useEffect(() => {
     const els = document.querySelectorAll('.rv,.calendar,.globe')
-    const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: 0.05 })
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in') }), { threshold: 0, rootMargin: '0px 0px 12% 0px' })
     els.forEach(el => io.observe(el))
-    const t = setTimeout(() => els.forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight) el.classList.add('in') }), 900)
-    return () => { io.disconnect(); clearTimeout(t) }
+    const sweep = () => els.forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 1.05) el.classList.add('in') })
+    const t = setTimeout(sweep, 500); const iv = setInterval(sweep, 800)
+    return () => { io.disconnect(); clearTimeout(t); clearInterval(iv) }
   }, [dep])
 }
 export const Flare = () => <div className="flare" data-flare aria-hidden="true" />
@@ -56,7 +57,7 @@ function Factory() {
     }
     on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on)
   }, [])
-  const meets = { 0: [['09:00','Intro call','#25c7ea'],['15:30','Discovery','#7c5cff']], 1: [['10:30','Qualified','#22c55e'],['16:00','Follow-up','#f59e0b']], 2: [['11:00','Booked by 8x','#25c7ea']], 3: [['09:15','Discovery','#ec4899'],['14:45','Qualified','#22c55e']], 4: [['10:00','Intro call','#f59e0b'],['16:45','Booked by 8x','#25c7ea']] }
+  const meets = { 0: [['09:00','Intro call','#25c7ea'],['15:30','Discovery','#7c5cff']], 1: [['10:30','Qualified','#22c55e'],['16:00','Follow-up','#f59e0b']], 2: [['11:00','Booked by 8x','#25c7ea']], 3: [['09:15','Discovery','#ec4899'],['14:45','Qualified','#22c55e']], 4: [['10:00','Intro call','#f59e0b'],['16:45','Booked by 8x','#25c7ea']], 5: [['11:30','Discovery','#7c5cff']], 6: [['10:00','Qualified','#22c55e'],['15:00','Follow-up','#ec4899']] }
   return <section className="factory" id="how-it-works" ref={ref}><div className="wrap">
     <div className="grid">
       <div className="lead rv"><div className="kicker">How it works</div>
@@ -118,6 +119,7 @@ function Checked() {
     <img className="checkedbg" src="/generated/portrait.webp" alt="" loading="lazy" />
     <div className="checkedshade" />
     <h2 className="rv">Every real conversation<br /><span className="cy">is checked.</span></h2>
+    <ul className="checkedlist rv"><li>Seven skills scored on every real conversation</li><li>Claims checked against your fact base</li><li>Conduct flags go to a human queue</li><li>An operator confirms each meeting</li></ul>
     <div className="portraitwrap" data-flare>
       <span className="beamhead" aria-hidden="true" />
       <div className="checkcard glass" key={i}><h3>{CHECKS[i].h}</h3><p>{CHECKS[i].p}</p>
@@ -247,18 +249,21 @@ function GlobeZoom() {
   }, [])
   const d = 790 + (1700 - 790) * p
   return <div className="globepin" ref={ref}><div className="globesticky" data-flare>
+    <div className="globehead" style={{ opacity: 0.88 + p * 0.12 }}>
+      <h2>Start with <span className="cy">one campaign.</span></h2>
+      <p>Reps dialing in every market you sell in. Custom pricing, quoted on the call.</p>
+    </div>
     <div className="globe" style={{ width: d, height: d }}><GlobeCanvas size={1700} zoom={p} labels={[['US', 39, -98], ['UK', 54, -2], ['BR', -14, -52], ['IN', 21, 78]]} />
     </div></div></div>
 }
 function Pricing() {
   return <section className="pricing" id="pricing"><div className="wrap">
     <GlobeZoom />
-    <h2 className="rv">Start with <span className="cy">one campaign.</span></h2>
-    <p className="sub rv">Custom pricing, quoted on the call.</p>
     <div className="tiers">{TIERS.map(([t, w, feats, flags, hot], k) => (
       <div className={'tier glass rv d' + k + (hot ? ' hot' : '')} key={t}><h3>{t}</h3><div className="what">{w}</div>
         <ul>{feats.map(f => <li key={f}>{f}</li>)}</ul>
-        <div className="flags">{flags.map(f => <span key={f}>{f}</span>)}</div></div>))}
+        <div className="tierfoot"><div className="flaglab">Markets</div><div className="flags">{flags.map(f => <span key={f}>{f}</span>)}</div>
+        <a className="tiercta" href="#brief">Book a call</a></div></div>))}
     </div>
     <div className="cta"><a className="pill" href="#brief">Book a call</a></div>
   </div></section>
